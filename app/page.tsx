@@ -1,69 +1,82 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { ColorSwatch } from "./components/ColorSwatch";
+import { SizeInput } from "./components/SizeInput";
+
+const groups = [
+  { name: "赤", description: "RED", color: "red" },
+  { name: "緑", description: "GREEN", color: "green" },
+  { name: "青", description: "BLUE", color: "blue" },
+  { name: "グレースケール", description: "GRAYSCALE", color: "gray" },
+] as const;
 
 export default function Home() {
+  const [input, setInput] = useState("16");
+  const [size, setSize] = useState(120);
+  const step = Number(input);
+  const valid =
+    /^\d+$/.test(input) && Number.isInteger(step) && step >= 1 && step <= 255;
+  const values = valid
+    ? Array.from({ length: Math.ceil(255 / step) }, (_, i) => i * step).concat(
+        255,
+      )
+    : [];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="page">
+      <div className="content">
+        <div className="settings-row">
+          <div className="control">
+            <div className="input-wrap">
+              <input
+                id="step"
+                aria-label="刻み幅"
+                type="number"
+                min="1"
+                max="255"
+                step="1"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                aria-invalid={!valid}
+                aria-describedby={!valid ? "step-help" : undefined}
+              />
+              <span> / 255</span>
+            </div>
+            {!valid && (
+              <p id="step-help" className="help error" role="alert">
+                1〜255 の整数を入力してください。
+              </p>
+            )}
+          </div>
+        <SizeInput initialSize={120} onSizeChange={setSize} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        {groups.map((group, index) => (
+          <section className="group" key={group.color}>
+            <div className="group-heading">
+              <div className="group-title">
+                <span className={`group-dot ${group.color}`} />
+                <h2>{group.name}</h2>
+                <span className="group-en">{group.description}</span>
+              </div>
+              <span className="group-number">0{index + 1} / 04</span>
+            </div>
+            <div className="swatches" style={{ gridTemplateColumns: `repeat(auto-fill, ${size}px)` }}>
+              {values.map((value) => {
+                const rgb: [number, number, number] =
+                  group.color === "red"
+                    ? [value, 0, 0]
+                    : group.color === "green"
+                      ? [0, value, 0]
+                      : group.color === "blue"
+                        ? [0, 0, value]
+                        : [value, value, value];
+                return <ColorSwatch key={value} rgb={rgb} size={size} />;
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
   );
 }
