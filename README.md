@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## ColorSwatch
+
+`app/components/ColorSwatch` displays a square color with its decimal RGB values above it. Pass an RGB tuple and a size in pixels (a number) or as a percentage of the parent element's width:
+
+```tsx
+<ColorSwatch rgb={[80, 140, 210]} size={200} />
+<ColorSwatch rgb={[255, 120, 0]} size="50%" />
+```
+
+RGB channels are rounded and clamped to 0–255.
+
 ## Getting Started
 
 First, run the development server:

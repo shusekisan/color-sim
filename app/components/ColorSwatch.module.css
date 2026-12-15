@@ -1,0 +1,14 @@
+.label {
+  margin-bottom: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: #c3c7c4;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.color {
+  width: 100%;
+  aspect-ratio: 1;
+  outline: 1px solid rgb(64, 64, 64);
+}
